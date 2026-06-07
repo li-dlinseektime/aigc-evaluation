@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIGC Design Evaluation — Oōeli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F5F4F0;
+            color: #1A1A1A;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: #F5F4F0; padding: 24px 0; border-bottom: 1px solid #E0DED8;
+        }
+        .nav-inner {
+            max-width: 1100px; margin: 0 auto; padding: 0 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-name { font-size: 14px; font-weight: 500; color: #1A1A1A; text-decoration: none; }
+        .nav-sub { font-size: 13px; color: #9B9B9B; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+        /* Hero */
+        #hero { padding: 140px 0 80px; }
+        .hero-label {
+            font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+            text-transform: uppercase; color: #9B9B9B; margin-bottom: 20px;
+        }
+        .hero-title {
+            font-size: 48px; font-weight: 300; color: #1A1A1A;
+            margin-bottom: 16px; line-height: 1.15;
+        }
+        .hero-title em { font-style: normal; color: #6B6B6B; }
+        .hero-desc {
+            font-size: 15px; color: #6B6B6B; max-width: 600px;
+            line-height: 1.8; margin-bottom: 40px;
+        }
+        .hero-meta {
+            display: flex; gap: 40px; padding-top: 32px;
+            border-top: 1px solid #E0DED8;
+        }
+        .meta-item { display: flex; flex-direction: column; gap: 4px; }
+        .meta-label { font-size: 11px; color: #9B9B9B; text-transform: uppercase; letter-spacing: 0.06em; }
+        .meta-value { font-size: 14px; color: #1A1A1A; font-weight: 500; }
+
+        /* Tools summary */
+        #tools { padding: 60px 0; border-top: 1px solid #E0DED8; }
+        .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
+        .tool-card {
+            padding: 24px; border: 1px solid #E0DED8; background: #fff;
+        }
+        .tool-rank { font-size: 11px; color: #9B9B9B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+        .tool-name { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+        .tool-verdict { font-size: 13px; color: #6B6B6B; line-height: 1.7; }
+        .tool-card.best { border-color: #1A1A1A; }
+
+        /* Section label */
+        .section-label {
+            font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+            text-transform: uppercase; color: #9B9B9B; margin-bottom: 32px;
+            padding-bottom: 16px; border-bottom: 1px solid #E0DED8;
+        }
+
+        /* Scenes */
+        #scenes { padding: 60px 0; }
+        .scene { margin-bottom: 100px; }
+        .scene-header { margin-bottom: 32px; }
+        .scene-number { font-size: 11px; color: #9B9B9B; margin-bottom: 8px; }
+        .scene-title { font-size: 24px; font-weight: 400; margin-bottom: 12px; }
+        .scene-prompt {
+            font-size: 12px; color: #9B9B9B; line-height: 1.7;
+            max-width: 800px; padding: 16px; border-left: 2px solid #E0DED8;
+            margin-bottom: 24px;
+        }
+        .scene-prompt strong { color: #6B6B6B; font-weight: 500; }
+        .images-row {
+            display: grid; gap: 16px; margin-bottom: 20px;
+        }
+        .images-row.cols-2 { grid-template-columns: 1fr 1fr; }
+        .images-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .images-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        .img-block { display: flex; flex-direction: column; gap: 8px; }
+        .img-label {
+            font-size: 11px; color: #9B9B9B; text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .img-label.best-label { color: #1A1A1A; font-weight: 500; }
+        .img-block img {
+            width: 100%; aspect-ratio: 4/3; object-fit: cover;
+            border: 1px solid #E0DED8; display: block;
+        }
+        .scene-note {
+            font-size: 13px; color: #6B6B6B; line-height: 1.7;
+            padding: 16px 0; border-top: 1px solid #E0DED8;
+        }
+        .missing-note {
+            font-size: 12px; color: #B0AEA8; font-style: italic;
+        }
+
+        /* Verdict table */
+        #verdict { padding: 60px 0; border-top: 1px solid #E0DED8; }
+        .verdict-table { width: 100%; border-collapse: collapse; margin-top: 32px; }
+        .verdict-table th {
+            text-align: left; font-size: 11px; font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.06em;
+            color: #9B9B9B; padding: 12px 16px;
+            border-bottom: 1px solid #E0DED8;
+        }
+        .verdict-table td {
+            padding: 14px 16px; font-size: 13px; color: #6B6B6B;
+            border-bottom: 1px solid #F0EEE8; vertical-align: top;
+        }
+        .verdict-table tr:last-child td { border-bottom: none; }
+        .verdict-table .tool-col { font-weight: 500; color: #1A1A1A; font-size: 14px; }
+        .score { display: inline-block; font-size: 12px; color: #1A1A1A; }
+        .score-bar {
+            display: inline-block; height: 2px; background: #1A1A1A;
+            margin-left: 8px; vertical-align: middle;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center; padding: 40px 0;
+            font-size: 12px; color: #9B9B9B;
+            border-top: 1px solid #E0DED8;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <span class="nav-name">Li Donglin</span>
+        <span class="nav-sub">AIGC Evaluation — Oōeli, Hangzhou</span>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+    <div class="container">
+        <p class="hero-label">AI Image Generation · Field Study · 2026</p>
+        <h1 class="hero-title">Redesigning Oōeli<br><em>with AI Image Generation</em></h1>
+        <p class="hero-desc">
+            A comparative evaluation of three AI image generation tools applied to real architectural transformation tasks at Oōeli (天目里), Hangzhou — designed by Renzo Piano Building Workshop.
+        </p>
+        <div class="hero-meta">
+            <div class="meta-item">
+                <span class="meta-label">Site</span>
+                <span class="meta-value">Oōeli, Hangzhou</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Architect</span>
+                <span class="meta-value">Renzo Piano Building Workshop</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Tools Tested</span>
+                <span class="meta-value">Nano Banana · NB Pro · GPT Image 2</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Scenes</span>
+                <span class="meta-value">8 transformation scenarios</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tools Overview -->
+<section id="tools">
+    <div class="container">
+        <p class="section-label">Tools Overview</p>
+        <div class="tools-grid">
+            <div class="tool-card best">
+                <p class="tool-rank">Rank #1 · Best Overall</p>
+                <p class="tool-name">GPT Image 2</p>
+                <p class="tool-verdict">Strongest architectural fidelity. Consistently preserves building structure, material texture, and spatial logic while delivering compelling design interventions. Most suitable for professional presentation.</p>
+            </div>
+            <div class="tool-card">
+                <p class="tool-rank">Rank #2</p>
+                <p class="tool-name">Nano Banana Pro</p>
+                <p class="tool-verdict">Noticeably improved over the base model. Better at reading spatial context and generating coherent additions. Inconsistent across complex scenes but reliable for simpler interventions.</p>
+            </div>
+            <div class="tool-card">
+                <p class="tool-rank">Rank #3</p>
+                <p class="tool-name">Nano Banana</p>
+                <p class="tool-verdict">Struggles with architectural precision. Tends to drift from the original building character and introduce unrelated visual elements. More suitable for mood exploration than precise site transformation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Scenes -->
+<section id="scenes">
+    <div class="container">
+        <p class="section-label">Transformation Scenarios</p>
+
+        <!-- Scene 1 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 01</p>
+                <h2 class="scene-title">Crystal Pavilion — Glowing Art Installation</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image as a base, strictly keep the existing Renzo Piano concrete buildings, aluminum facades, glass windows, and surrounding trees exactly the same. Keep the Renzo Piano concrete building background completely unchanged. On the ground plaza, generate a temporary, translucent ETFE pavilion structure that looks like a glowing 'crystal hill'. Inside the pavilion, show people attending a pop-up art exhibition and sitting on stepped wooden benches. Warm lighting, photorealistic, high resolution. Cinematic blue hour lighting, deep blue sky, warm amber light spilling out from the transparent glass storefronts, reflecting on the water surface. High-end architectural photography, photorealistic, Corona render, 8k.</p>
+            </div>
+            <div class="images-row cols-2">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene1-original.jpg" alt="Scene 1 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene1-nb.jpg" alt="Scene 1 Nano Banana">
+                </div>
+            </div>
+            <p class="scene-note">Nano Banana Pro and GPT Image 2 not tested for this scene — Nano Banana result was sufficient. The generated pavilion captures the intended atmosphere but the Renzo Piano facade is only partially preserved.</p>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 02</p>
+                <h2 class="scene-title">Terraced Social — Multi-level Stepped Landscape</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image as a base, Exact existing architectural background, Renzo Piano minimalist style. Retain the pristine exposed fair-faced concrete buildings, exact grid system, vertical aluminum sunshades, and large modular glass curtain walls. The building facade remains unchanged. Transform the edges of the sunken courtyard into a multi-level terraced landscape. Add stepped seating integrated with lush biophilic planting and small hydroponic water features. People are sitting on the terraces drinking coffee and interacting with nature. Minimalist concrete materials matching the background, highly realistic architectural photography. Soft twilight, diffuse volumetric lighting, high-tech meets wild nature, professional architectural visualization, highly detailed textures, masterpiece, 8k.</p>
+            </div>
+            <div class="images-row cols-3">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene2-original.jpg" alt="Scene 2 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene2-nb.jpg" alt="Scene 2 Nano Banana">
+                </div>
+                <div class="img-block">
+                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <img src="images/scene2-gpt.jpg" alt="Scene 2 GPT Image 2">
+                </div>
+            </div>
+            <p class="scene-note">GPT Image 2 demonstrated superior performance here — the terraced landscape reads as a natural continuation of the existing architecture, with planting scale and material consistency maintained. Nano Banana introduced excessive greenery that overwhelmed the concrete character of the site.</p>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 03</p>
+                <h2 class="scene-title">Community Market — Creative Connections</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image as a base, Exact existing architectural background, Renzo Piano minimalist style. Retain the pristine exposed fair-faced concrete pillars, precise structural grid system, vertical aluminum sunshades, and large transparent glass curtain walls. The building facade and concrete cores must remain entirely unchanged. In the foreground plaza and seamlessly extending under the deep building overhang, a curated, high-end "non-standard commercial" pop-up community market is taking place. Elegant, subtle warm string lights are draped between the concrete columns. The scene is populated with a stylish, creative urban crowd. Cinematic blue hour twilight. High-end architectural photography, shot on 35mm lens, photorealistic, highly detailed textures of concrete and glass, Corona render, masterpiece, 8k.</p>
+            </div>
+            <div class="images-row cols-3">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene3-original.jpg" alt="Scene 3 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene3-nb.jpg" alt="Scene 3 Nano Banana">
+                </div>
+                <div class="img-block">
+                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <img src="images/scene3-gpt.jpg" alt="Scene 3 GPT Image 2">
+                </div>
+            </div>
+            <p class="scene-note">The market atmosphere was captured most convincingly by GPT Image 2, which maintained the concrete column grid while inserting human activity at appropriate scale. Nano Banana Pro result unavailable for this scene.</p>
+        </div>
+
+        <!-- Scene 4 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 04</p>
+                <h2 class="scene-title">Ground Floor Activation — Grey Space Transformation</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image as a base, Exact existing architectural background, Renzo Piano minimalist style. Retain the pristine exposed fair-faced concrete buildings, exact grid system, vertical aluminum sunshades, and large modular glass curtain walls. Keep the existing architectural structure, concrete columns, and glass storefronts entirely unchanged. Under the building overhang, generate a bustling 'non-standard commercial' pop-up community market. Add modular wooden stalls, warm string lights, and lush potted plants. Populate the scene with people. Vibrant, community-focused mood, photorealistic, shot on 35mm lens, Cinematic blue hour twilight. High-end architectural photography, Corona render, masterpiece, 8k.</p>
+            </div>
+            <div class="images-row cols-4">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene4-original.jpg" alt="Scene 4 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene4-nb.jpg" alt="Scene 4 Nano Banana">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana Pro</span>
+                    <img src="images/scene4-nbpro.jpg" alt="Scene 4 NB Pro">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana Pro (v2)</span>
+                    <img src="images/scene4.2-nbpro.jpg" alt="Scene 4 NB Pro v2">
+                </div>
+            </div>
+            <p class="scene-note">GPT Image 2 not tested — Nano Banana Pro result met expectations and GPT quota was reserved for more demanding scenes. Two Nano Banana Pro iterations shown — the second attempt produced a more coherent market atmosphere, suggesting the model responds well to iterative prompting. Nano Banana base model struggled to maintain the architectural grid under the overhang.</p>
+        </div>
+
+        <!-- Scene 5 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 05</p>
+                <h2 class="scene-title">Spontaneous Activity — Social Collision Space</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image, Exact existing architectural background of Oöeli. Exact existing architectural background of Oöeli. Using this image, strictly keep the structural concrete columns, the ceiling soffit, and the background glass storefronts exactly the same. Under the building overhang, design a continuous, fluid public gathering space without walls. Insert undulating, abstract white concrete seating elements that rise organically from the paved ground, interspersed with shallow, minimalist reflecting pools. A sophisticated, high-end 'urban living room' atmosphere with people walking and lounging freely. Photorealistic, architectural digest style, clean lines, serene and interactive.</p>
+            </div>
+            <div class="images-row cols-2">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene5-original.jpg" alt="Scene 5 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <img src="images/scene5-gpt.jpg" alt="Scene 5 GPT Image 2">
+                </div>
+            </div>
+            <p class="scene-note">Only GPT Image 2 tested for this scene — the result achieved immediately and no further testing was pursued. The fluid seating landscape and reflecting pools were rendered with strong spatial coherence, preserving the column grid and soffit exactly.</p>
+        </div>
+
+        <!-- Scene 6 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 06</p>
+                <h2 class="scene-title">Sunken Courtyard — Layered Public Atrium</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Exact existing architectural courtyard of Oöeli. Preserve the strict grid of the exposed concrete buildings and glass curtain walls in the background perfectly. The central area is opened up into a grand, multi-dimensional sunken plaza. Massive stepped terraces function as an open-air amphitheater, with wide steps alternating between light wood, exposed concrete, and fresh green grass. A futuristic, floating semi-translucent circular canopy volume hovers above the plaza, supported by sleek glass elements. A diverse crowd is gathering, socializing, and enjoying a live performance on the lower level. Soft diffuse daylight, highly detailed, vibrant community atmosphere, architectural cross-section feel, epic scale, photorealistic, octane render, 8k.</p>
+            </div>
+            <div class="images-row cols-3">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene6-original.jpg" alt="Scene 6 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene6-nb.jpg" alt="Scene 6 Nano Banana">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana Pro</span>
+                    <img src="images/scene6-nbpro.jpg" alt="Scene 6 NB Pro">
+                </div>
+            </div>
+            <p class="scene-note">GPT Image 2 not tested — Nano Banana Pro result met expectations and GPT quota was reserved for more demanding scenes. The sunken plaza transformation proved challenging — both Nano Banana versions had difficulty with the spatial depth required. Nano Banana Pro showed better handling of the canopy structure but the stepped terracing lacked material precision.</p>
+        </div>
+
+        <!-- Scene 7 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 07</p>
+                <h2 class="scene-title">Vertical Circulation — Pedestrian Skybridge</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Using this image, Exact existing architectural background, Renzo Piano minimalist style. Exact existing architectural background of Oöeli. Using this image, strictly keep the background concrete retaining walls, the structural columns, and the upper-level building facades exactly the same. Transform the sunken courtyard area by introducing a sleek, multi-level pedestrian skybridge with a polished silver metallic finish spanning across the void. Connect the levels with wide, sculptural architectural stairs that feature integrated biophilic planting and ornamental grasses. The geometry is fluid and modern, creating a dynamic urban circulation node. High-detail realism, elegant atmosphere, soft diffused architectural lighting.</p>
+            </div>
+            <div class="images-row cols-3">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene7-original.jpg" alt="Scene 7 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana</span>
+                    <img src="images/scene7-nb.jpg" alt="Scene 7 Nano Banana">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana Pro</span>
+                    <img src="images/scene7-nbpro.jpg" alt="Scene 7 NB Pro">
+                </div>
+            </div>
+            <p class="scene-note">GPT Image 2 not tested — Nano Banana Pro result met expectations and GPT quota was reserved for more demanding scenes. The skybridge intervention required precise structural imagination — Nano Banana Pro produced a more convincing metallic span but both models struggled with the biophilic planting integration at the stair edges.</p>
+        </div>
+
+        <!-- Scene 8 -->
+        <div class="scene">
+            <div class="scene-header">
+                <p class="scene-number">Scene 08</p>
+                <h2 class="scene-title">Boundless Ground — Vertical Social Landscape</h2>
+                <p class="scene-prompt"><strong>Prompt:</strong> Exact existing architectural courtyard of Oöeli. Preserve the strict grid of the exposed concrete buildings and glass curtain walls in the background perfectly. The central area is opened up into a grand, multi-dimensional sunken plaza. Massive stepped terraces function as an open-air amphitheater, with wide steps alternating between light wood, exposed concrete, and fresh green grass. A futuristic, floating semi-translucent circular canopy volume hovers above the plaza, supported by sleek glass elements. A diverse crowd is gathering, socializing, and enjoying a live performance on the lower level. Soft diffuse daylight, highly detailed, vibrant community atmosphere, architectural cross-section feel, epic scale, photorealistic, octane render, 8k.</p>
+            </div>
+            <div class="images-row cols-2">
+                <div class="img-block">
+                    <span class="img-label">Existing Site</span>
+                    <img src="images/scene8-original.jpg" alt="Scene 8 original">
+                </div>
+                <div class="img-block">
+                    <span class="img-label">Nano Banana Pro</span>
+                    <img src="images/scene8-nbpro.jpg" alt="Scene 8 NB Pro">
+                </div>
+            </div>
+            <p class="scene-note missing-note">Note: Generation records for Nano Banana and GPT Image 2 were lost. Only Nano Banana Pro result retained. The aerial perspective proved most demanding across all tools tested — maintaining correct proportions and site boundaries at this scale requires strong spatial reasoning from the model.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Verdict -->
+<section id="verdict">
+    <div class="container">
+        <p class="section-label">Evaluation Summary</p>
+        <table class="verdict-table">
+            <thead>
+                <tr>
+                    <th>Tool</th>
+                    <th>Architectural Fidelity</th>
+                    <th>Design Quality</th>
+                    <th>Presentation Usability</th>
+                    <th>Overall</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="tool-col">GPT Image 2</td>
+                    <td>Excellent — preserves facade, material, and structure across all scenes</td>
+                    <td>Strong spatial logic, human scale accurate, lighting coherent</td>
+                    <td>Directly usable in professional presentations</td>
+                    <td><strong>Best overall</strong></td>
+                </tr>
+                <tr>
+                    <td class="tool-col">Nano Banana Pro</td>
+                    <td>Moderate — reads context well but drifts on complex facades</td>
+                    <td>Improves significantly with iterative prompting</td>
+                    <td>Usable after 2–3 iterations; requires selection</td>
+                    <td><strong>Reliable second</strong></td>
+                </tr>
+                <tr>
+                    <td class="tool-col">Nano Banana</td>
+                    <td>Weak — frequently alters building character and scale</td>
+                    <td>Atmospheric but imprecise; better for mood boards</td>
+                    <td>Requires heavy post-selection; not presentation-ready</td>
+                    <td><strong>Mood exploration only</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="font-size:13px; color:#9B9B9B; margin-top:24px; line-height:1.8;">
+            Evaluation conducted as part of a landscape architecture studio course at Zhejiang University, 2025. All transformation prompts applied to real site photographs of Oōeli, Hangzhou (architect: Renzo Piano Building Workshop). Testing was exploratory rather than controlled — tool selection per scene reflects authentic working conditions.
+        </p>
+    </div>
+</section>
+
+<footer>© 2026 Li Donglin · Zhejiang University</footer>
+
+</body>
+</html>

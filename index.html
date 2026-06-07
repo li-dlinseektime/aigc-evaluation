@@ -92,9 +92,9 @@
             font-size: 11px; color: #9B9B9B; text-transform: uppercase;
             letter-spacing: 0.06em;
         }
-        .img-label.best-label { color: #1A1A1A; font-weight: 500; }
+        .img-label.best-label { color: #1A1A1A !important; font-weight: 500 !important; }
         .img-block img {
-            width: 100%; aspect-ratio: 4/3; object-fit: cover;
+            width: 100%; height: 280px; object-fit: cover;
             border: 1px solid #E0DED8; display: block;
         }
         .scene-note {
@@ -119,7 +119,7 @@
             border-bottom: 1px solid #F0EEE8; vertical-align: top;
         }
         .verdict-table tr:last-child td { border-bottom: none; }
-        .verdict-table .tool-col { font-weight: 500; color: #1A1A1A; font-size: 14px; }
+        .verdict-table .tool-col { font-weight: 500; color: #1A1A1A; font-size: 14px; white-space: nowrap; }
         .score { display: inline-block; font-size: 12px; color: #1A1A1A; }
         .score-bar {
             display: inline-block; height: 2px; background: #1A1A1A;
@@ -238,7 +238,7 @@
                     <img src="images/scene2-nb.jpg" alt="Scene 2 Nano Banana">
                 </div>
                 <div class="img-block">
-                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <span class="img-label">GPT Image 2 ★</span>
                     <img src="images/scene2-gpt.jpg" alt="Scene 2 GPT Image 2">
                 </div>
             </div>
@@ -262,7 +262,7 @@
                     <img src="images/scene3-nb.jpg" alt="Scene 3 Nano Banana">
                 </div>
                 <div class="img-block">
-                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <span class="img-label">GPT Image 2 ★</span>
                     <img src="images/scene3-gpt.jpg" alt="Scene 3 GPT Image 2">
                 </div>
             </div>
@@ -310,7 +310,7 @@
                     <img src="images/scene5-original.jpg" alt="Scene 5 original">
                 </div>
                 <div class="img-block">
-                    <span class="img-label best-label">GPT Image 2 ★</span>
+                    <span class="img-label">GPT Image 2 ★</span>
                     <img src="images/scene5-gpt.jpg" alt="Scene 5 GPT Image 2">
                 </div>
             </div>
@@ -427,7 +427,7 @@
             </tbody>
         </table>
         <p style="font-size:13px; color:#9B9B9B; margin-top:24px; line-height:1.8;">
-            Evaluation conducted as part of a landscape architecture studio course at Zhejiang University, 2025. All transformation prompts applied to real site photographs of Oōeli, Hangzhou (architect: Renzo Piano Building Workshop). Testing was exploratory rather than controlled — tool selection per scene reflects authentic working conditions.
+            Evaluation conducted as part of a landscape architecture studio course at Zhejiang University, 2025. All transformation prompts applied to real site photographs of Oōeli, Hangzhou (architect: Renzo Piano Building Workshop). Testing was exploratory rather than controlled — tool selection per scene reflects authentic working conditions. Site photographs sourced from public internet resources; all AI-generated images produced via image-to-image generation based on these reference photographs.
         </p>
     </div>
 </section>
